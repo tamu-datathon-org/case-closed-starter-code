@@ -1,10 +1,10 @@
 # run-local-match.ps1 - Automated local match runner for Windows
 
-Write-Host "`n"
-Write-Host "╔════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║   Case Closed - Automated Match       ║" -ForegroundColor Cyan
-Write-Host "╚════════════════════════════════════════╝" -ForegroundColor Cyan
-Write-Host "`n"
+Write-Host ""
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "   Case Closed - Automated Match      " -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host ""
 
 # Activate venv
 if (!(Test-Path "venv")) {
@@ -19,15 +19,16 @@ Write-Host "Activating virtual environment..." -ForegroundColor Yellow
 Write-Host "Checking for existing agents..." -ForegroundColor Yellow
 $existingConnections = netstat -ano | Select-String ":5008" -Context 0,0
 if ($existingConnections) {
-    Write-Host "Port 5008 is in use. Attempting to free it..." -ForegroundColor Yellow
+    Write-Host "  Port 5008 is in use. Attempting to free it..." -ForegroundColor Yellow
 }
 $existingConnections = netstat -ano | Select-String ":5009" -Context 0,0
 if ($existingConnections) {
-    Write-Host "Port 5009 is in use. Attempting to free it..." -ForegroundColor Yellow
+    Write-Host "  Port 5009 is in use. Attempting to free it..." -ForegroundColor Yellow
 }
 
 # Start Agent 1 in background
-Write-Host "`nStarting Agent 1 (your agent) on port 5008..." -ForegroundColor Yellow
+Write-Host ""
+Write-Host "Starting Agent 1 (your agent) on port 5008..." -ForegroundColor Yellow
 $agent1Job = Start-Job -ScriptBlock {
     param($path)
     Set-Location $path
@@ -51,7 +52,8 @@ $agent2Job = Start-Job -ScriptBlock {
 Start-Sleep -Seconds 3
 
 # Test both agents
-Write-Host "`nTesting Agent 1..." -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Testing Agent 1..." -ForegroundColor Cyan
 $maxRetries = 5
 $retryCount = 0
 $agent1Ready = $false
@@ -71,8 +73,9 @@ while ($retryCount -lt $maxRetries -and !$agent1Ready) {
 }
 
 if (!$agent1Ready) {
-    Write-Host "✗ Agent 1 failed to start" -ForegroundColor Red
-    Write-Host "`nAgent 1 output:" -ForegroundColor Yellow
+    Write-Host "X Agent 1 failed to start" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "Agent 1 output:" -ForegroundColor Yellow
     Receive-Job -Job $agent1Job
     Stop-Job -Job $agent1Job
     Stop-Job -Job $agent2Job
@@ -100,8 +103,9 @@ while ($retryCount -lt $maxRetries -and !$agent2Ready) {
 }
 
 if (!$agent2Ready) {
-    Write-Host "✗ Agent 2 failed to start" -ForegroundColor Red
-    Write-Host "`nAgent 2 output:" -ForegroundColor Yellow
+    Write-Host "X Agent 2 failed to start" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "Agent 2 output:" -ForegroundColor Yellow
     Receive-Job -Job $agent2Job
     Stop-Job -Job $agent1Job
     Stop-Job -Job $agent2Job
@@ -111,35 +115,45 @@ if (!$agent2Ready) {
 }
 
 # Run judge
-Write-Host "`n"
-Write-Host "════════════════════════════════════════" -ForegroundColor Green
+Write-Host ""
+Write-Host "========================================" -ForegroundColor Green
 Write-Host "       STARTING MATCH                   " -ForegroundColor Green
-Write-Host "════════════════════════════════════════" -ForegroundColor Green
-Write-Host "`n"
+Write-Host "========================================" -ForegroundColor Green
+Write-Host ""
 
 python judge_engine.py
 
-Write-Host "`n"
-Write-Host "════════════════════════════════════════" -ForegroundColor Green
+Write-Host ""
+Write-Host "========================================" -ForegroundColor Green
 Write-Host "       MATCH COMPLETE                   " -ForegroundColor Green
-Write-Host "════════════════════════════════════════" -ForegroundColor Green
-Write-Host "`n"
+Write-Host "========================================" -ForegroundColor Green
+Write-Host ""
 
 # Show agent logs
 Write-Host "Agent 1 output (last 10 lines):" -ForegroundColor Yellow
 $agent1Output = Receive-Job -Job $agent1Job
-$agent1Output | Select-Object -Last 10
+if ($agent1Output) {
+    $agent1Output | Select-Object -Last 10
+} else {
+    Write-Host "  (no output)" -ForegroundColor Gray
+}
 
-Write-Host "`nAgent 2 output (last 10 lines):" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "Agent 2 output (last 10 lines):" -ForegroundColor Yellow
 $agent2Output = Receive-Job -Job $agent2Job
-$agent2Output | Select-Object -Last 10
+if ($agent2Output) {
+    $agent2Output | Select-Object -Last 10
+} else {
+    Write-Host "  (no output)" -ForegroundColor Gray
+}
 
 # Cleanup
-Write-Host "`nStopping agents..." -ForegroundColor Yellow
+Write-Host ""
+Write-Host "Stopping agents..." -ForegroundColor Yellow
 Stop-Job -Job $agent1Job -ErrorAction SilentlyContinue
 Stop-Job -Job $agent2Job -ErrorAction SilentlyContinue
 Remove-Job -Job $agent1Job -Force -ErrorAction SilentlyContinue
 Remove-Job -Job $agent2Job -Force -ErrorAction SilentlyContinue
 
 Write-Host "✓ Match test complete!" -ForegroundColor Green
-Write-Host "`n"
+Write-Host ""
