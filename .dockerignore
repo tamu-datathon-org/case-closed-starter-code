@@ -1,5 +1,54 @@
-README.md
-local-tester.py
-sample_agent.py
+# Git and version control
 .git
 .gitignore
+*.md
+
+# Python cache and bytecode
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing and development files
+local-tester.py
+sample_agent.py
+judge_engine.py
+docker-test.sh
+run-match.sh
+
+# Log files
+*.log
+logs/
+
+# Data and model files (if any)
+*.h5
+*.pkl
+*.pth
+*.ckpt
+data/
+models/
+checkpoints/
+
+# Jupyter notebooks
+*.ipynb
+.ipynb_checkpoints/
+
+# Documentation
+README.md
+DOCKERIZATION_GUIDE.md
+LICENSE
