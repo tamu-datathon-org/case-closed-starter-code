@@ -405,4 +405,5 @@ def end_game():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5008"))
-    app.run(host="0.0.0.0", port=port, debug=True)
+    # Use debug=False for Windows stability, or set use_reloader=False
+    app.run(host="0.0.0.0", port=port, debug=False)
